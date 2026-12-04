@@ -1,21 +1,21 @@
 # opencode-html-preview
 
-Renders HTML/JS inline in the OpenCode Desktop chat timeline.
+Renders ` ```preview ` code blocks as live, sandboxed HTML/JS inline in the OpenCode Desktop chat.
 
-- ` ```preview ` (also `html-preview`, `html-live`) blocks render live once the closing fence arrives.
-- ` ```html ` blocks are left alone and stay as code.
-- A reload button re-runs the preview from scratch.
-- Previews run in an `<iframe sandbox="allow-scripts allow-forms">` without same-origin access, sized to their content (up to 720px) and themed with `--bg`, `--bg-raised`, `--fg`, `--muted`, `--border`, `--accent`, `--font-sans`, `--font-mono`.
-- The server part tells the model when to emit ` ```preview ` blocks. Turn that off with the `teachModel: false` plugin option.
+- Also accepts `html-preview` and `html-live`. Plain ` ```html ` stays as code.
+- Runs in an `<iframe sandbox>` with no same-origin access, sized to its content (up to 720px), with a reload button.
+- Follows the app theme through `--bg`, `--bg-raised`, `--fg`, `--muted`, `--border`, `--accent`, `--font-sans`, `--font-mono`.
+- Tells the model when to emit previews. Disable with the `teachModel: false` plugin option.
 
-## Develop
+## Install
 
 ```sh
-bun install
-bun run dev   # vite build --watch; OpenCode Desktop reloads the GUI on each rebuild
+git clone https://github.com/ruanmartinelli/opencode-html-preview
+cd opencode-html-preview
+bun install && bun run build
 ```
 
-Load it from the global `~/.config/opencode/opencode.json`:
+Add the directory to the global `~/.config/opencode/opencode.json`:
 
 ```jsonc
 {
@@ -23,4 +23,4 @@ Load it from the global `~/.config/opencode/opencode.json`:
 }
 ```
 
-The GUI plugin API (`./gui-experimental`) is experimental and may change between OpenCode releases.
+Use `bun run dev` to rebuild on change. The GUI plugin API is experimental and may change between OpenCode releases.
