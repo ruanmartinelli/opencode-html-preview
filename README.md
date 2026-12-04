@@ -3,7 +3,8 @@
 Renders HTML/JS inline in the OpenCode Desktop chat timeline.
 
 - ` ```preview ` (also `html-preview`, `html-live`) blocks render live once the closing fence arrives.
-- ` ```html ` / ` ```htm ` blocks stay as code, with a **Preview** tab to render them on demand.
+- ` ```html ` blocks are left alone and stay as code.
+- A reload button re-runs the preview from scratch.
 - Previews run in an `<iframe sandbox="allow-scripts allow-forms">` without same-origin access, sized to their content (up to 720px) and themed with `--bg`, `--bg-raised`, `--fg`, `--muted`, `--border`, `--accent`, `--font-sans`, `--font-mono`.
 - The server part tells the model when to emit ` ```preview ` blocks. Turn that off with the `teachModel: false` plugin option.
 

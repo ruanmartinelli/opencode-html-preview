@@ -1,4 +1,4 @@
-import { createEffect, createSignal, on, onCleanup, Show, untrack } from "solid-js"
+import { createEffect, createSignal, on, onCleanup, untrack } from "solid-js"
 import { usePlugin } from "@opencode/plugin/gui"
 import type { definition } from "./definition"
 import { FRAME_SOURCE, HOST_SOURCE, wrapHtml, type Theme } from "./wrapHtml"
@@ -7,10 +7,8 @@ const MIN_HEIGHT = 48
 const MAX_HEIGHT = 720
 const INITIAL_HEIGHT = 160
 
-type Mode = "preview" | "code"
-
-// The timeline unmounts blocks that scroll away; this keeps the tab and height each block had.
-const remembered = new Map<string, { mode: Mode; height: number }>()
+// The timeline unmounts blocks that scroll away; this keeps the height each block had.
+const remembered = new Map<string, number>()
 
 const THEME_VARS: Record<string, [token: string, light: string, dark: string]> = {
   "--bg": ["--v2-background-bg-base", "#ffffff", "#161616"],
@@ -32,24 +30,18 @@ function readTheme(mode: "light" | "dark"): Theme {
   return { mode, vars }
 }
 
-export function HtmlBlock(props: { code: string; language: string; auto: boolean }) {
+export function HtmlBlock(props: { code: string }) {
   const ctx = usePlugin<typeof definition>()
   const id = crypto.randomUUID()
-  const key = () => `${props.language}\n${props.code}`
-  const saved = remembered.get(key())
-
-  const [mode, setMode] = createSignal<Mode>(saved?.mode ?? (props.auto ? "preview" : "code"))
-  const [height, setHeight] = createSignal(saved?.height ?? INITIAL_HEIGHT)
+  const [height, setHeight] = createSignal(remembered.get(props.code) ?? INITIAL_HEIGHT)
   let frame: HTMLIFrameElement | undefined
-
-  const remember = () => remembered.set(key(), { mode: mode(), height: height() })
 
   const onMessage = (event: MessageEvent) => {
     const data = event.data
     if (!frame || event.source !== frame.contentWindow) return
     if (!data || data.source !== FRAME_SOURCE || data.id !== id || typeof data.height !== "number") return
     setHeight(Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, data.height)))
-    remember()
+    remembered.set(props.code, height())
   }
   window.addEventListener("message", onMessage)
   onCleanup(() => window.removeEventListener("message", onMessage))
@@ -67,11 +59,6 @@ export function HtmlBlock(props: { code: string; language: string; auto: boolean
     ),
   )
 
-  const select = (next: Mode) => {
-    setMode(next)
-    remember()
-  }
-
   const srcdoc = () => wrapHtml(props.code, id, readTheme(untrack(() => ctx.appearance.mode())))
 
   const reload = () => {
@@ -79,44 +66,21 @@ export function HtmlBlock(props: { code: string; language: string; auto: boolean
   }
 
   return (
-    <div class="ohp-root" data-mode={mode()}>
+    <div class="ohp-root">
       <div class="ohp-bar">
-        <button type="button" class="ohp-tab" aria-pressed={mode() === "preview"} onClick={() => select("preview")}>
-          {ctx.t("preview")}
-        </button>
-        <button type="button" class="ohp-tab" aria-pressed={mode() === "code"} onClick={() => select("code")}>
-          {ctx.t("code")}
-        </button>
-        <Show when={mode() === "preview"}>
-          <ctx.ui.Tooltip value={ctx.t("reload")}>
-            <ctx.ui.IconButton
-              icon="refresh"
-              label={ctx.t("reload")}
-              variant="ghost-muted"
-              size="small"
-              onClick={reload}
-            />
-          </ctx.ui.Tooltip>
-        </Show>
+        <ctx.ui.Tooltip value={ctx.t("reload")}>
+          <ctx.ui.IconButton icon="refresh" label={ctx.t("reload")} variant="ghost-muted" size="small" onClick={reload} />
+        </ctx.ui.Tooltip>
       </div>
-      <Show
-        when={mode() === "preview"}
-        fallback={
-          <div class="ohp-code">
-            <ctx.ui.Code content={props.code} language="html" />
-          </div>
-        }
-      >
-        <iframe
-          ref={frame}
-          class="ohp-frame"
-          title={ctx.t("frame")}
-          sandbox="allow-scripts allow-forms"
-          referrerpolicy="no-referrer"
-          srcdoc={srcdoc()}
-          style={{ height: `${height()}px` }}
-        />
-      </Show>
+      <iframe
+        ref={frame}
+        class="ohp-frame"
+        title={ctx.t("frame")}
+        sandbox="allow-scripts allow-forms"
+        referrerpolicy="no-referrer"
+        srcdoc={srcdoc()}
+        style={{ height: `${height()}px` }}
+      />
     </div>
   )
 }
