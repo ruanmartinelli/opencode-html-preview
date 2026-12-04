@@ -1,26 +1,59 @@
 # opencode-html-preview
 
-Renders ` ```preview ` code blocks as live, sandboxed HTML/JS inline in the OpenCode Desktop chat.
+Live, sandboxed HTML/JS previews inline in the **OpenCode Desktop** chat.
 
-- Also accepts `html-preview` and `html-live`. Plain ` ```html ` stays as code.
-- Runs in an `<iframe sandbox>` with no same-origin access, sized to its content (up to 720px), with a reload button.
-- Follows the app theme through `--bg`, `--bg-raised`, `--fg`, `--muted`, `--border`, `--accent`, `--font-sans`, `--font-mono`.
-- Tells the model when to emit previews. Disable with the `teachModel: false` plugin option.
+Registers a `CodeBlock` renderer for ` ```preview ` fences through the GUI plugin API, and a `context` hook that tells the model when to emit them.
 
-## Install
+## Setup
+
+1. Clone and build the plugin. Tested with OpenCode **2.4.4** and `@opencode/plugin` **2.4.4**.
 
 ```sh
-git clone https://github.com/ruanmartinelli/opencode-html-preview
+git clone https://github.com/ruanmartinelli/opencode-html-preview.git
 cd opencode-html-preview
 bun install && bun run build
 ```
 
-Add the directory to the global `~/.config/opencode/opencode.json`:
+2. Add the directory to your global `~/.config/opencode/opencode.json`:
 
 ```jsonc
 {
-  "plugins": ["/absolute/path/to/opencode-html-preview"]
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["/absolute/path/to/opencode-html-preview"],
 }
 ```
 
-Use `bun run dev` to rebuild on change. The GUI plugin API is experimental and may change between OpenCode releases.
+**Note:** The GUI part uses the experimental `./gui-experimental` export, which may change between OpenCode releases.
+
+## Options
+
+```jsonc
+{
+  "plugins": [
+    {
+      "package": "/absolute/path/to/opencode-html-preview",
+      "options": { "teachModel": false },
+    },
+  ],
+}
+```
+
+| Option | Default | Behavior |
+| --- | --- | --- |
+| `teachModel` | `true` | Add instructions to each agent request describing when and how to write ` ```preview ` blocks. |
+
+## Behavior
+
+- **Trigger:** renders `preview`, `html-preview`, and `html-live` fences once the closing fence arrives. Plain ` ```html ` stays as code.
+- **Sandbox:** runs in an `<iframe sandbox="allow-scripts allow-forms">` with no same-origin access, so previews cannot reach the app, its storage, or its IPC.
+- **Sizing:** the frame follows its content's height, from 48px up to 720px, then scrolls inside.
+- **Theme:** exposes `--bg`, `--bg-raised`, `--fg`, `--muted`, `--border`, `--accent`, `--font-sans`, and `--font-mono`, and updates them live when the app theme changes.
+- **Reload:** a button re-runs the preview from scratch. Blocks scrolled far out of view are unmounted by the timeline and restart when they return.
+
+## Development
+
+```sh
+bun install
+bun run dev        # rebuild the GUI bundle on change; the app reloads it
+bun run typecheck
+```
