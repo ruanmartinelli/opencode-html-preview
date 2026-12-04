@@ -2,6 +2,8 @@
 
 Live, sandboxed HTML/JS previews inline in the **OpenCode Desktop** chat.
 
+![A bar chart rendered inline in the OpenCode Desktop chat](https://raw.githubusercontent.com/ruanmartinelli/opencode-html-preview/main/assets/screenshot.png)
+
 Registers a `CodeBlock` renderer for ` ```preview ` fences through the GUI plugin API, and a `context` hook that tells the model when to emit them.
 
 ## Setup
