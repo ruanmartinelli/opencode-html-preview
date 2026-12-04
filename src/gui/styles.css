@@ -1,0 +1,42 @@
+.ohp-root {
+  border: 1px solid var(--v2-border-border-muted, rgba(128, 128, 128, 0.25));
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--v2-background-bg-base, transparent);
+}
+.ohp-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--v2-border-border-muted, rgba(128, 128, 128, 0.25));
+}
+.ohp-tab {
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  padding: 3px 8px;
+  background: transparent;
+  color: var(--v2-text-text-muted, inherit);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ohp-tab:hover {
+  background: var(--v2-overlay-simple-overlay-hover, rgba(128, 128, 128, 0.12));
+}
+.ohp-tab[aria-pressed="true"] {
+  background: var(--v2-background-bg-layer-02, rgba(128, 128, 128, 0.16));
+  color: var(--v2-text-text-base, inherit);
+}
+.ohp-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.ohp-code {
+  max-height: 720px;
+  overflow: auto;
+}
