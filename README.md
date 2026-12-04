@@ -6,22 +6,13 @@ Registers a `CodeBlock` renderer for ` ```preview ` fences through the GUI plugi
 
 ## Setup
 
-1. Clone and build the plugin. Tested with OpenCode **2.4.4** and `@opencode/plugin` **2.4.4**.
+Install the plugin from npm. Tested with OpenCode **2.4.4** and `@opencode/plugin` **2.4.4**.
 
 ```sh
-git clone https://github.com/ruanmartinelli/opencode-html-preview.git
-cd opencode-html-preview
-bun install && bun run build
+opencode plugin add opencode-html-preview@latest
 ```
 
-2. Add the directory to your global `~/.config/opencode/opencode.json`:
-
-```jsonc
-{
-  "$schema": "https://opencode.ai/config.json",
-  "plugins": ["/absolute/path/to/opencode-html-preview"],
-}
-```
+OpenCode downloads the plugin and adds it to your global `opencode.json`. With `@latest`, it checks for new versions on startup and every 24 hours, and installs them on its own.
 
 **Note:** The GUI part uses the experimental `./gui-experimental` export, which may change between OpenCode releases.
 
@@ -31,7 +22,7 @@ bun install && bun run build
 {
   "plugins": [
     {
-      "package": "/absolute/path/to/opencode-html-preview",
+      "package": "opencode-html-preview@latest",
       "options": { "teachModel": false },
     },
   ],
@@ -57,3 +48,7 @@ bun install
 bun run dev        # rebuild the GUI bundle on change; the app reloads it
 bun run typecheck
 ```
+
+To try a local checkout, put its absolute path in `plugins` instead of the package name.
+
+Pushing to `main` with a new `version` in `package.json` publishes that version to npm.
